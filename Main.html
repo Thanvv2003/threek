@@ -1,0 +1,158 @@
+<script>
+  // ✅ สินค้าแต่ละหมวด
+  const stockItems = {
+    front: [
+      "กล่องสำเร็จสีส้ม(ใบ)",
+      "กล่องสำเร็จสีดำ(ใบ)",
+      "กล่องสีขาว(ใบ)",
+      "ตะเกียบ(แพ็ค)",
+      "พริกซอง(แพ็ค)",
+      "ทิชชู่(แพ็ค)(ห่อ)",
+      "ถุงมือ(กล่อง)",
+      "พาสเล่ย์(ถุง)",
+      "แคปหมูกรอกแล้ว(ลัง)",
+      "ถุง6*14(แพ็ค)",
+      "ถุง8*16(แพ็ค)",
+      "ถุง9*18(แพ็ค)",
+      "ถุง12*20(แพ็ค)"
+    ],
+    back: [
+      "หมี่(ลัง)(แพ็ค)",
+      "ไก่สด(กิโลกรัม)",
+      "ไก่ต้ม(กิโลกรัม)",
+      "ไก่ฉีกแล้ว(กิโลกรัม)",
+      "แคปหมู(กิโลกรัม)",
+      "ถุงซีลแคปหมู(แพ็ค)",
+      "ผงซอส(ถุง)",
+      "ผงแซ่บ(ถุง)",
+      "กระเทียม(ถุง)(หิ้ว)",
+      "หอมเจียว(ถุง)(หิ้ว)",
+      "พริกผัด(ถุง)(ลัง)",
+      "น้ำมัน(ถุง)",
+      "น้ำตาลทราวขาว(ถุง)",
+      "น้ำตาลทรายแดง(ถุง)",
+      "ซอสหอยนางรม(แกลลอน)",
+      "น้ำมะนาว(ขวด)",
+      "รสดี(ถุง)",
+      "เกลือ(ถุง)",
+      "ใบมะกรูด(กิโลกรัม)",
+      "ผัก(ลัง)",
+      "ถุงขยะ(แพ็ค)",
+      "ถุงไฮเดรน(แพ็ค)",
+      "ถุงมือ(กล่อง)",
+      "ทิชชู่(ห่อ)"
+    ],
+    home: [
+      "หมี่(ลัง)(แพ็ค)",
+      "แคปหมู(กิโลกรัม)",
+      "ถุงซีลแคปหมู(แพ็ค)",
+      "ผงซอส(ถุง)",
+      "ผงแซ่บ(ถุง)",
+      "กล่องสีส้มสำเร็จ(ใบ)",
+      "กล่องสีดำสำเร็จ(ใบ)",
+      "กล่องสีขาว(ใบ)",
+      "กระเทียม(ถุง)(หิ้ว)",
+      "หอมเจียว(ถุง)(หิ้ว)",
+      "พริกผัด(ถุง)(ลัง)",
+      "น้ำมัน(ถุง)",
+      "น้ำตาลทราวขาว(ถุง)",
+      "น้ำตาลทรายแดง(ถุง)",
+      "ซอสหอยนางรม(แกลลอน)",
+      "ตะเกียบ(แพ็ค)",
+      "รสดี(ถุง)",
+      "ชูรส(ถุง)",
+      "พาสเล่ย์(ถุง)",
+      "ทิชชู่(ห่อ)(แพ็ค)",
+      "ถุงขยะ(แพ็ค)",
+      "เกลือ(ถุง)",
+      "ถุงมือ(กล่อง)",
+      "พริกซอง(แพ็ค)",
+      "สติ๊กเกอร์(แผ่น)(แพ็ค)"
+    ]
+  };
+
+  const itemsContainer = document.getElementById("itemsContainer");
+  const locationInput = document.getElementById("locationInput");
+
+  function renderItems() {
+    itemsContainer.innerHTML = "";
+    const loc = locationInput.value;
+    stockItems[loc].forEach(item => {
+      const row = document.createElement("div");
+      row.className = "item-row";
+
+      const name = document.createElement("span");
+      name.className = "name";
+      name.textContent = item.split("(")[0];
+      row.appendChild(name);
+
+      const units = item.match(/\((.*?)\)/g);
+      if (units) {
+        units.forEach(u => {
+          const unit = u.replace(/\(|\)/g, "");
+          const input = document.createElement("input");
+          input.type = "number";
+          input.min = "0";
+          input.placeholder = "0";
+          row.appendChild(input);
+
+          const unitSpan = document.createElement("span");
+          unitSpan.textContent = unit;
+          row.appendChild(unitSpan);
+        });
+      } else {
+        const input = document.createElement("input");
+        input.type = "number";
+        input.min = "0";
+        input.placeholder = "0";
+        row.appendChild(input);
+      }
+
+      itemsContainer.appendChild(row);
+    });
+  }
+
+  // ✅ วันที่ default = วันนี้
+  document.getElementById("dateInput").valueAsDate = new Date();
+  locationInput.addEventListener("change", renderItems);
+  renderItems();
+
+  // ✅ กดบันทึก
+  document.getElementById("stockForm").addEventListener("submit", function(e) {
+    e.preventDefault();
+    const date = document.getElementById("dateInput").value;
+    const team = document.getElementById("teamInput").value;
+    const loc = document.getElementById("locationInput").value;
+
+    const data = [];
+    document.querySelectorAll(".item-row").forEach(row => {
+      const name = row.querySelector(".name").textContent;
+      const inputs = row.querySelectorAll("input");
+      const units = row.querySelectorAll("span:not(.name)");
+      const values = Array.from(inputs).map((i, idx) => `${i.value || 0} ${units[idx]?.textContent || ""}`);
+      data.push({ item: name, values });
+    });
+
+    const payload = {
+      date,
+      team,
+      location: loc,
+      data
+    };
+
+    // ✅ ส่งข้อมูลไป Google Sheets ผ่าน Apps Script
+    fetch("https://script.google.com/macros/s/AKfycbyUaNoJP_0UP3n2HgyhT1KZ0TjERsAntoSa67w4opU-ppRa2ojyr7dgyi7QapYDzQUIlQ/exec", {
+      method: "POST",
+      mode: "no-cors", // ปิด CORS error
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    })
+    .then(() => {
+      alert("บันทึกข้อมูลเรียบร้อยแล้ว ✔");
+    })
+    .catch(err => {
+      console.error("Error:", err);
+      alert("เกิดข้อผิดพลาดในการบันทึกข้อมูล ❌");
+    });
+  });
+</script>
